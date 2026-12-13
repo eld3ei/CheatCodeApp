@@ -1,0 +1,32 @@
+# 构建产物
+target/
+dist/
+*.class
+
+# 本地配置与日志（真实配置在 %APPDATA%\CheatCodeApp）
+*.log
+*.jsonl
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# VS Code
+.vscode/
+
+# Eclipse / NetBeans
+.classpath
+.project
+.settings/
+nbproject/private/
+nbbuild/
+dist-old/
+
+# Maven wrapper（保留脚本与配置）
+!.mvn/wrapper/maven-wrapper.properties
+
+# 系统文件
+.DS_Store
+Thumbs.db
