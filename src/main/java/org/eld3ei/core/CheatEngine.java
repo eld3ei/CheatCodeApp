@@ -26,8 +26,7 @@ public final class CheatEngine {
     private volatile Map<String, CheatRule> rules = Map.of();
     private volatile int longestCode = 1;
 
-    private boolean active;
-    private long lastInputTime;
+    private volatile boolean active;
 
     public boolean isActive() {
         return active;
@@ -52,16 +51,11 @@ public final class CheatEngine {
     public synchronized void activate() {
         active = true;
         buffer.clear();
-        lastInputTime = System.currentTimeMillis();
     }
 
     public synchronized void deactivate() {
         active = false;
         buffer.clear();
-    }
-
-    public long idleMillis(long now) {
-        return now - lastInputTime;
     }
 
     /**
@@ -72,7 +66,6 @@ public final class CheatEngine {
         if (!active) {
             return null;
         }
-        lastInputTime = System.currentTimeMillis();
         buffer.offer(Character.toLowerCase(typed));
 
         int maxLength = Math.min(buffer.length(), longestCode);
@@ -80,6 +73,8 @@ public final class CheatEngine {
             String candidate = buffer.substring(buffer.length() - length);
             CheatRule rule = rules.get(candidate.toLowerCase(Locale.ROOT));
             if (rule != null) {
+                // Start a fresh match after each action without leaving cheat mode.
+                buffer.clear();
                 return new Match(rule, length);
             }
         }

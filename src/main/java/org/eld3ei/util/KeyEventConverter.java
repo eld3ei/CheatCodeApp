@@ -23,11 +23,53 @@ public final class KeyEventConverter {
         boolean shift = (modifiers & NativeKeyEvent.SHIFT_MASK) != 0;
         int keyCode = event.getKeyCode();
 
-        if (keyCode >= NativeKeyEvent.VC_A && keyCode <= NativeKeyEvent.VC_Z) {
-            return Character.toLowerCase((char) ('a' + (keyCode - NativeKeyEvent.VC_A)));
+        // Native key codes follow keyboard positions, not alphabetical/ASCII order.
+        char letter = switch (keyCode) {
+            case NativeKeyEvent.VC_A -> 'a';
+            case NativeKeyEvent.VC_B -> 'b';
+            case NativeKeyEvent.VC_C -> 'c';
+            case NativeKeyEvent.VC_D -> 'd';
+            case NativeKeyEvent.VC_E -> 'e';
+            case NativeKeyEvent.VC_F -> 'f';
+            case NativeKeyEvent.VC_G -> 'g';
+            case NativeKeyEvent.VC_H -> 'h';
+            case NativeKeyEvent.VC_I -> 'i';
+            case NativeKeyEvent.VC_J -> 'j';
+            case NativeKeyEvent.VC_K -> 'k';
+            case NativeKeyEvent.VC_L -> 'l';
+            case NativeKeyEvent.VC_M -> 'm';
+            case NativeKeyEvent.VC_N -> 'n';
+            case NativeKeyEvent.VC_O -> 'o';
+            case NativeKeyEvent.VC_P -> 'p';
+            case NativeKeyEvent.VC_Q -> 'q';
+            case NativeKeyEvent.VC_R -> 'r';
+            case NativeKeyEvent.VC_S -> 's';
+            case NativeKeyEvent.VC_T -> 't';
+            case NativeKeyEvent.VC_U -> 'u';
+            case NativeKeyEvent.VC_V -> 'v';
+            case NativeKeyEvent.VC_W -> 'w';
+            case NativeKeyEvent.VC_X -> 'x';
+            case NativeKeyEvent.VC_Y -> 'y';
+            case NativeKeyEvent.VC_Z -> 'z';
+            default -> 0;
+        };
+        if (letter != 0) {
+            return letter;
         }
-        if (keyCode >= NativeKeyEvent.VC_0 && keyCode <= NativeKeyEvent.VC_9) {
-            char digit = (char) ('0' + (keyCode - NativeKeyEvent.VC_0));
+        char digit = switch (keyCode) {
+            case NativeKeyEvent.VC_0 -> '0';
+            case NativeKeyEvent.VC_1 -> '1';
+            case NativeKeyEvent.VC_2 -> '2';
+            case NativeKeyEvent.VC_3 -> '3';
+            case NativeKeyEvent.VC_4 -> '4';
+            case NativeKeyEvent.VC_5 -> '5';
+            case NativeKeyEvent.VC_6 -> '6';
+            case NativeKeyEvent.VC_7 -> '7';
+            case NativeKeyEvent.VC_8 -> '8';
+            case NativeKeyEvent.VC_9 -> '9';
+            default -> 0;
+        };
+        if (digit != 0) {
             return shift ? shiftDigit(digit) : digit;
         }
         if (keyCode == NativeKeyEvent.VC_SPACE) {

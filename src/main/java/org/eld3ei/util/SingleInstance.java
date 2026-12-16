@@ -79,6 +79,23 @@ public final class SingleInstance {
     }
 
     /**
+     * 关闭单实例监听端口。
+     * 退出时必须调用，否则进程若因清理步骤卡住没结束，后端口的监听线程会继续应答，
+     * 让之后启动的实例误以为已有程序在运行。
+     */
+    public static void close() {
+        ServerSocket current = server;
+        server = null;
+        if (current != null) {
+            try {
+                current.close();
+            } catch (IOException e) {
+                LOG.log(Level.FINE, "关闭单实例端口失败", e);
+            }
+        }
+    }
+
+    /**
      * 通知已在运行的实例显示窗口。
      *
      * @return true 表示确实存在已运行的实例

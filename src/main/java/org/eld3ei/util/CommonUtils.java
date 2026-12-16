@@ -14,6 +14,13 @@ public final class CommonUtils {
     /** 文本动作中用于标记粘贴后光标位置的占位符。 */
     public static final String CARET_MARKER = "$END$";
 
+    /**
+     * 粘贴后等待目标程序真正把文本插入的时间。
+     * 粘贴是异步处理的，如果紧接着发方向键，目标程序可能先处理了方向键、
+     * 后插入文本，光标就停在末尾而不是 {@code $END$} 处。
+     */
+    private static final long PASTE_SETTLE_MS = 120;
+
     private CommonUtils() {
     }
 
@@ -38,37 +45,30 @@ public final class CommonUtils {
         copyToClipboard(payload);
         pasteFromClipboard();
         if (markerIndex > 0) {
+            // 等目标程序完成粘贴，再按后缀长度把光标左移到 $END$ 位置
+            sleep(PASTE_SETTLE_MS);
             simulateLeft(payload.length() - markerIndex);
         }
     }
 
     public static void pasteFromClipboard() {
-        try {
-            SyntheticKeys.suppress(400);
-            Robot robot = new Robot();
-            robot.keyPress(KeyEvent.VK_CONTROL);
-            robot.keyPress(KeyEvent.VK_V);
-            robot.keyRelease(KeyEvent.VK_V);
-            robot.keyRelease(KeyEvent.VK_CONTROL);
-        } catch (Exception e) {
-            throw new IllegalStateException("模拟粘贴失败", e);
-        }
+        SyntheticKeys.suppress(400);
+        Robot robot = RobotUtils.get();
+        robot.keyPress(KeyEvent.VK_CONTROL);
+        robot.keyPress(KeyEvent.VK_V);
+        robot.keyRelease(KeyEvent.VK_V);
+        robot.keyRelease(KeyEvent.VK_CONTROL);
     }
 
     public static void simulateBackspace(int times) {
         if (times <= 0) {
             return;
         }
-        try {
-            SyntheticKeys.suppress(times * 20L + 200L);
-            Robot robot = new Robot();
-            for (int i = 0; i < times; i++) {
-                robot.keyPress(KeyEvent.VK_BACK_SPACE);
-                robot.keyRelease(KeyEvent.VK_BACK_SPACE);
-                Thread.sleep(10);
-            }
-        } catch (Exception e) {
-            throw new IllegalStateException("模拟退格失败", e);
+        SyntheticKeys.suppress(200L);
+        Robot robot = RobotUtils.get();
+        for (int i = 0; i < times; i++) {
+            robot.keyPress(KeyEvent.VK_BACK_SPACE);
+            robot.keyRelease(KeyEvent.VK_BACK_SPACE);
         }
     }
 
@@ -76,16 +76,12 @@ public final class CommonUtils {
         if (times <= 0) {
             return;
         }
-        try {
-            SyntheticKeys.suppress(times * 10L + 100L);
-            Robot robot = new Robot();
-            for (int i = 0; i < times; i++) {
-                robot.keyPress(KeyEvent.VK_LEFT);
-                robot.keyRelease(KeyEvent.VK_LEFT);
-                Thread.sleep(2);
-            }
-        } catch (Exception e) {
-            throw new IllegalStateException("模拟方向键失败", e);
+        SyntheticKeys.suppress(times * 6L + 150L);
+        Robot robot = RobotUtils.get();
+        for (int i = 0; i < times; i++) {
+            robot.keyPress(KeyEvent.VK_LEFT);
+            robot.keyRelease(KeyEvent.VK_LEFT);
+            sleep(1);
         }
     }
 
