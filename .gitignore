@@ -2,6 +2,7 @@
 target/
 dist/
 *.class
+dependency-reduced-pom.xml
 
 # 本地配置与日志（真实配置在 %APPDATA%\CheatCodeApp）
 *.log

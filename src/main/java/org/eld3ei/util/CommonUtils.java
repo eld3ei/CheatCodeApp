@@ -43,6 +43,7 @@ public final class CommonUtils {
                 : text;
 
         copyToClipboard(payload);
+        sleep(2);
         pasteFromClipboard();
         if (markerIndex > 0) {
             // 等目标程序完成粘贴，再按后缀长度把光标左移到 $END$ 位置

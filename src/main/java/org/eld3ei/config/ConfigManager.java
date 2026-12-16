@@ -152,6 +152,72 @@ public final class ConfigManager {
         listener.accept(rules);
     }
 
+    /**
+     * 新增或替换单条规则：保留文件中的注释与其他规则，只改动目标行，随后立即生效。
+     */
+    public synchronized void putRule(CheatRule rule) throws IOException {
+        List<String> lines = Files.exists(file)
+                ? new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8))
+                : new ArrayList<>();
+        String entry = rule.code() + "=" + escapeValue(rule.storedValue());
+
+        boolean replaced = false;
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            int equals = line.indexOf('=');
+            if (equals <= 0) {
+                continue;
+            }
+            String key = line.substring(0, equals).trim();
+            if (key.equalsIgnoreCase(rule.code())) {
+                lines.set(i, entry);
+                replaced = true;
+                break;
+            }
+        }
+        if (!replaced) {
+            lines.add(insertPosition(lines), entry);
+        }
+
+        Files.createDirectories(directory);
+        Files.write(file, lines, StandardCharsets.UTF_8);
+        Map<String, CheatRule> loaded = load();
+        LOG.info("已写入规则 " + rule.code() + "，当前共 " + loaded.size() + " 条");
+        listener.accept(loaded);
+    }
+
+    /** 新规则插到最后一条规则之后，避免落到文件末尾的注释示例区。 */
+    private static int insertPosition(List<String> lines) {
+        for (int i = lines.size() - 1; i >= 0; i--) {
+            String text = lines.get(i).trim();
+            if (!text.isEmpty() && !text.startsWith("#") && !text.startsWith("!") && text.indexOf('=') > 0) {
+                return i + 1;
+            }
+        }
+        return lines.size();
+    }
+
+    /** 按 properties 规则转义值：反斜杠、换行与行首空格。 */
+    private static String escapeValue(String value) {
+        StringBuilder escaped = new StringBuilder(value.length() + 8);
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            switch (c) {
+                case '\\' -> escaped.append("\\\\");
+                case '\n' -> escaped.append("\\n");
+                case '\r' -> escaped.append("\\r");
+                case '\t' -> escaped.append("\\t");
+                default -> {
+                    if (i == 0 && c == ' ') {
+                        escaped.append('\\');
+                    }
+                    escaped.append(c);
+                }
+            }
+        }
+        return escaped.toString();
+    }
+
     /** 启动配置文件监听线程，实现外部修改后的热加载。 */
     public synchronized void startWatching() {
         if (watchThread != null) {

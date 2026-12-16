@@ -21,16 +21,18 @@ PowerShell 中用 `$env:APPDATA` 解析 `%APPDATA%`。
 
 ## 配置格式
 
-每行一条规则：`触发码=动作`；`#` 开头为注释。三种动作类型：
+每行一条规则：`触发码=动作`；`#` 开头为注释。五种动作类型：
 
 | 类型 | 写法 | 说明 |
 | --- | --- | --- |
 | 输入文本 | `code=要粘贴的文本` | 可用 `$END$` 指定粘贴后的光标位置 |
 | 打开文件 | `code=file:绝对路径` | 前缀 `file:`；已打开则切换焦点，不存在时提示 |
-| 执行命令 | `code=CMD:命令` | 由 `cmd.exe /c` 执行；需要脱离 cmd 生命周期时用 `start "" "路径"` |
+| 执行命令 | `code=cmd:命令` | 由 `cmd.exe /c` 执行；需要脱离 cmd 生命周期时用 `start "" "路径"` |
+| 打开网址 | `code=url:网址` | 用系统默认浏览器打开，无需再套 `start` |
+| 调用函数 | `code=func:函数名` | 调用 `FunctionRegistry` 中注册的 Java 函数，新增函数在其 `init` 中登记 |
 
-- 前缀不区分大小写（`CMD:` / `FILE:` / `TEXT:`）。
-- 文本内容本身以 `CMD:`、`FILE:` 开头时，用 `TEXT:` 前缀强制按文本处理。
+- 前缀统一小写书写（`cmd:` / `file:` / `text:` / `url:` / `func:`），解析时不区分大小写。
+- 文本内容本身以 `cmd:`、`file:` 开头时，用 `text:` 前缀强制按文本处理。
 
 ### properties 转义（必须遵守）
 
@@ -41,7 +43,7 @@ PowerShell 中用 `$env:APPDATA` 解析 `%APPDATA%`。
 
 ```properties
 mail=eld3ei@gmail.com
-note=CMD:start "" "C:\\Program Files\\Notepad++\\notepad++.exe"
+note=cmd:start "" "C:\\Program Files\\Notepad++\\notepad++.exe"
 doc=file:D:\\demo.docx
 sig=此致$END$
 ```

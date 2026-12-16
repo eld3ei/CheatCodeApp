@@ -121,7 +121,7 @@ public final class MainFrame extends JFrame {
 
     public void setCheatModeActive(boolean active) {
         if (active) {
-            statusLabel.setText("状态：作弊模式已激活（再次双击 Ctrl 或按 Esc 退出）");
+            statusLabel.setText("状态：作弊模式已激活（再次双击 Ctrl 退出）");
             statusLabel.setForeground(new Color(0x16, 0xA3, 0x4A));
         } else {
             statusLabel.setText("状态：监听中（连续按两次 ` 进入作弊模式）");

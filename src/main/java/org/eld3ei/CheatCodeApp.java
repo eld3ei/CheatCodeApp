@@ -8,6 +8,7 @@ import org.eld3ei.config.CheatRule;
 import org.eld3ei.config.ConfigManager;
 import org.eld3ei.core.ActionExecutor;
 import org.eld3ei.core.CheatEngine;
+import org.eld3ei.core.FunctionRegistry;
 import org.eld3ei.ui.Icons;
 import org.eld3ei.ui.MainFrame;
 import org.eld3ei.ui.Overlay;
@@ -96,6 +97,7 @@ public final class CheatCodeApp implements NativeKeyListener {
         }
 
         Runtime.getRuntime().addShutdownHook(new Thread(this::shutdown, "shutdown-hook"));
+        FunctionRegistry.init(config, () -> mainFrame);
 
         SwingUtilities.invokeLater(() -> {
             applyLookAndFeel();
@@ -298,10 +300,6 @@ public final class CheatCodeApp implements NativeKeyListener {
         if (!engine.isActive()) {
             return;
         }
-        if (keyCode == NativeKeyEvent.VC_ESCAPE) {
-            deactivateCheatMode();
-            return;
-        }
         if (keyCode == NativeKeyEvent.VC_CONTROL) {
             if (now - lastCtrlPress < DOUBLE_PRESS_INTERVAL_MS) {
                 lastCtrlPress = 0;
@@ -326,7 +324,7 @@ public final class CheatCodeApp implements NativeKeyListener {
         engine.activate();
         lastCtrlPress = 0;
         AudioUtils.playSound("activate.wav");
-        Overlay.show("作弊模式已开启（双击 Ctrl 或 Esc 退出）", 1600);
+        Overlay.show("作弊模式已开启（双击 Ctrl 退出）", 1600);
         if (mainFrame != null) {
             mainFrame.setCheatModeActive(true);
             mainFrame.appendLog("作弊模式开启");

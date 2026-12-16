@@ -1,8 +1,10 @@
 package org.eld3ei.util;
 
 import com.sun.jna.Native;
+import com.sun.jna.platform.win32.Kernel32;
 import com.sun.jna.platform.win32.User32;
 import com.sun.jna.platform.win32.WinDef;
+import com.sun.jna.ptr.IntByReference;
 import com.sun.jna.win32.W32APIOptions;
 
 import java.awt.Desktop;
@@ -60,18 +62,30 @@ public final class OpenFileWithFocus {
             void GetWindowTextW(WinDef.HWND hWnd, char[] lpString, int nMaxCount);
 
             boolean SetForegroundWindow(WinDef.HWND hWnd);
+
+            void SwitchToThisWindow(WinDef.HWND hWnd, int fUnknown);
         }
 
         public static WinDef.HWND findWindowByTitle(String title) {
+            return findWindow(title, false);
+        }
+
+        /** 按完整标题精确匹配窗口，避免把 “xxx - TRAE CN” 这类窗口误判为目标窗口。 */
+        public static WinDef.HWND findWindowByExactTitle(String title) {
+            return findWindow(title, true);
+        }
+
+        private static WinDef.HWND findWindow(String title, boolean exact) {
             final WinDef.HWND[] result = {null};
             try {
                 User32Ext.INSTANCE.EnumWindows((hWnd, arg) -> {
                     char[] buffer = new char[1024];
                     User32Ext.INSTANCE.GetWindowTextW(hWnd, buffer, 1024);
                     String windowTitle = Native.toString(buffer);
-                    if (windowTitle != null && !windowTitle.isEmpty()
-                            && windowTitle.contains(title)
-                            && User32Ext.INSTANCE.IsWindowVisible(hWnd)) {
+                    boolean matched = windowTitle != null && !windowTitle.isEmpty()
+                            && (exact ? windowTitle.equals(title) : windowTitle.contains(title))
+                            && User32Ext.INSTANCE.IsWindowVisible(hWnd);
+                    if (matched) {
                         result[0] = hWnd;
                         return false;
                     }
@@ -84,7 +98,31 @@ public final class OpenFileWithFocus {
         }
 
         public static void focusWindow(WinDef.HWND hWnd) {
-            User32Ext.INSTANCE.SetForegroundWindow(hWnd);
+            User32Ext.INSTANCE.ShowWindow(hWnd, SW_RESTORE);
+            WinDef.HWND foreground = User32Ext.INSTANCE.GetForegroundWindow();
+            int currentThread = Kernel32.INSTANCE.GetCurrentThreadId();
+            int foregroundThread = foreground == null
+                    ? 0
+                    : User32Ext.INSTANCE.GetWindowThreadProcessId(foreground, new IntByReference());
+            boolean attached = false;
+            if (foregroundThread != 0 && foregroundThread != currentThread) {
+                // 后台进程直接抢前台会被系统拒绝，先挂到前台线程再切换
+                attached = User32Ext.INSTANCE.AttachThreadInput(
+                        new WinDef.DWORD(currentThread), new WinDef.DWORD(foregroundThread), true);
+            }
+            try {
+                User32Ext.INSTANCE.BringWindowToTop(hWnd);
+                if (!User32Ext.INSTANCE.SetForegroundWindow(hWnd)) {
+                    User32Ext.INSTANCE.SwitchToThisWindow(hWnd, 1);
+                }
+            } finally {
+                if (attached) {
+                    User32Ext.INSTANCE.AttachThreadInput(
+                            new WinDef.DWORD(currentThread), new WinDef.DWORD(foregroundThread), false);
+                }
+            }
         }
+
+        private static final int SW_RESTORE = 9;
     }
 }

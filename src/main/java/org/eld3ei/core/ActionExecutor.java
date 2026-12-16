@@ -4,9 +4,12 @@ import org.eld3ei.config.CheatRule;
 import org.eld3ei.util.CommonUtils;
 import org.eld3ei.util.OpenFileWithFocus;
 
+import java.awt.Desktop;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,6 +38,14 @@ public final class ActionExecutor {
                     yield "已输入文本（触发码 " + rule.code() + "）";
                 }
                 case FILE -> openFile(rule.payload());
+                case URL -> {
+                    openUrl(rule.payload());
+                    yield "已在浏览器打开：" + rule.payload();
+                }
+                case FUNCTION -> {
+                    FunctionRegistry.invoke(rule.payload());
+                    yield "已调用函数：" + rule.payload();
+                }
                 case CMD -> {
                     runCommandAsync(rule.payload());
                     yield "已执行命令：" + rule.payload();
@@ -43,6 +54,20 @@ public final class ActionExecutor {
         } catch (RuntimeException e) {
             LOG.log(Level.SEVERE, "执行动作失败: " + rule, e);
             return "执行失败：" + e.getMessage();
+        }
+    }
+
+    private static void openUrl(String url) {
+        if (url == null || url.isBlank()) {
+            throw new IllegalStateException("网址为空");
+        }
+        if (!Desktop.isDesktopSupported()) {
+            throw new IllegalStateException("当前系统不支持调用默认浏览器");
+        }
+        try {
+            Desktop.getDesktop().browse(new URI(url));
+        } catch (IOException | URISyntaxException e) {
+            throw new IllegalStateException("打开网址失败：" + url, e);
         }
     }
 

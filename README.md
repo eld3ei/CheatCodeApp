@@ -1,6 +1,6 @@
 # CheatCodeApp
 
-双击反引号（`` ` ``）进入作弊模式，输入触发码后执行对应动作（贴文本 / 打开文件 / 执行命令）。规则在 `%APPDATA%\CheatCodeApp\config.properties` 中配置，保存后自动热加载。
+双击反引号（`` ` ``）进入作弊模式，输入触发码后执行对应动作（贴文本 / 打开网址 / 打开文件 / 执行命令 / 调用已注册的 Java 函数）。规则在 `%APPDATA%\CheatCodeApp\config.properties` 中配置，保存后自动热加载。
 
 ## 构建
 
